@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ÜNİDAS – Kampüsün ortak defteri</title>
+<meta name="description" content="Ders notlarını paylaş, takıldığın soruyu sor, proje ekibini kur. Üniversite öğrencileri için ücretsiz Windows uygulaması.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%231D3FA8'/%3E%3Ctext x='32' y='45' font-family='Arial' font-size='36' font-weight='700' fill='%23FFF27A' text-anchor='middle'%3EÜ%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,700;12..96,800&family=Caveat:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  /* Defter sayfası: beyaz kâğıt, mavi çizgiler, kırmızı kenar boşluğu çizgisi, tükenmez mavi mürekkep, fosforlu kalem */
+  :root{
+    --kagit:#FBFCFE;
+    --cizgi:#DCE6F5;
+    --kenar:#E5484D;
+    --murekkep:#1D3FA8;
+    --yazi:#16213A;
+    --soluk:#5B6782;
+    --fosfor:#FFF27A;
+    --postit:#FFE873;
+    --satir:32px;
+    --el:"Caveat","Comic Sans MS",cursive;
+    --govde:"Bricolage Grotesque","Segoe UI",system-ui,sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+  body{
+    font-family:var(--govde);color:var(--yazi);font-size:18px;line-height:var(--satir);
+    background-color:var(--kagit);
+    background-image:linear-gradient(to bottom,transparent calc(var(--satir) - 1px),var(--cizgi) calc(var(--satir) - 1px));
+    background-size:100% var(--satir);
+  }
+  a{color:var(--murekkep)}
+  :focus-visible{outline:3px solid var(--murekkep);outline-offset:3px;border-radius:4px}
+
+  /* Sayfanın solundaki kırmızı kenar çizgisi */
+  .sayfa{position:relative;max-width:1160px;margin:0 auto;padding:0 32px 0 136px}
+  body{position:relative}
+  body::before{content:"";position:absolute;top:0;bottom:0;left:calc(max(0px,(100% - 1160px) / 2) + 104px);width:2px;background:var(--kenar);opacity:.55;pointer-events:none}
+  .kenar-not{position:absolute;left:0;width:92px;text-align:right;font-family:var(--el);font-size:24px;color:var(--murekkep);line-height:1.1}
+
+  /* Üst */
+  header .sayfa{display:flex;align-items:center;justify-content:space-between;height:calc(var(--satir)*3)}
+  .logo{font-weight:800;font-size:24px;letter-spacing:-.5px;text-decoration:none;color:var(--yazi)}
+  .logo{background:linear-gradient(transparent 55%,var(--fosfor) 55%);padding:0 3px}
+  .logo b{font-weight:800}
+  header nav{display:flex;gap:28px;align-items:center}
+  header nav a{text-decoration:none;color:var(--soluk);font-size:16px}
+  header nav a:hover{color:var(--murekkep)}
+
+  .btn{display:inline-block;font-family:var(--govde);font-weight:700;font-size:17px;text-decoration:none;
+    background:var(--murekkep);color:#fff;padding:14px 26px;border-radius:6px;box-shadow:3px 3px 0 var(--yazi);transition:transform .15s,box-shadow .15s}
+  .btn:hover{transform:translate(-1px,-1px);box-shadow:4px 4px 0 var(--yazi)}
+  .btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--yazi)}
+  header .btn{padding:8px 16px;font-size:15px;box-shadow:2px 2px 0 var(--yazi)}
+
+  /* Giriş */
+  .giris{padding-top:var(--satir);padding-bottom:var(--satir)}
+  .giris-ic{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:56px;align-items:start}
+  h1{font-size:62px;line-height:64px;font-weight:800;letter-spacing:-1.8px;margin-top:var(--satir)}
+  .giris .metin p{font-size:20px;color:var(--soluk);max-width:30em;margin:var(--satir) 0}
+  .giris .alt-not{font-family:var(--el);font-size:24px;color:var(--murekkep);margin-top:20px;transform:rotate(-1.5deg);display:inline-block}
+
+  /* Pano: sayfaya iliştirilmiş kâğıtlar */
+  .pano{position:relative;height:560px}
+  .kagit p{margin:0;font-size:15px;color:var(--yazi);max-width:none}
+  .kagit{position:absolute;background:#fff;box-shadow:0 1px 2px rgba(22,33,58,.18),0 8px 18px -6px rgba(22,33,58,.25);padding:18px 20px;line-height:1.45;font-size:15px}
+  .kagit h3{font-size:17px;line-height:1.25;margin-bottom:6px}
+  .kagit .kim{font-size:13px;color:var(--soluk);margin-top:8px}
+  .bant{position:absolute;top:-12px;left:50%;width:84px;height:24px;margin-left:-42px;background:rgba(255,242,122,.75);transform:rotate(-3deg)}
+  .raptiye{position:absolute;top:-8px;left:50%;margin-left:-8px;width:16px;height:16px;border-radius:50%;background:var(--kenar);box-shadow:inset -3px -3px 0 rgba(0,0,0,.2)}
+
+  .k-not{left:0;top:40px;width:240px;transform:rotate(-2.5deg)}
+  .k-not mark{background:var(--fosfor);padding:0 2px}
+  .ek{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:13px;border:1px dashed #B8C4DA;padding:6px 10px;border-radius:4px;color:var(--yazi)}
+  .ek svg{flex:none}
+
+  .k-soru{right:0;top:0;width:240px;transform:rotate(2deg);background:var(--postit);padding-top:22px}
+  .k-soru .cevap{margin-top:10px;padding-top:10px;border-top:1px solid rgba(22,33,58,.15);font-size:14px}
+  .damga{position:absolute;right:14px;bottom:-6px;transform:rotate(-12deg);border:3px solid #138A5E;color:#138A5E;font-weight:800;font-size:15px;padding:2px 10px;border-radius:6px;background:rgba(255,255,255,.55)}
+
+  .k-ekip{left:16px;top:318px;width:250px;transform:rotate(1deg);padding-bottom:0}
+  .kopar{display:flex;margin:12px -20px 0;border-top:1px dashed #9AA6BF}
+  .kopar span{white-space:nowrap;flex:1;height:72px;border-right:1px dashed #9AA6BF;writing-mode:vertical-rl;transform:rotate(180deg);font-size:11.5px;display:flex;align-items:center;justify-content:center;color:var(--soluk)}
+  .kopar span:last-child{border-right:none}
+  .kopar span.koptu{visibility:hidden}
+
+  .k-duyuru{right:6px;top:300px;width:215px;transform:rotate(-3deg);border-top:6px solid var(--kenar)}
+
+  /* Bölümler */
+  section{padding:calc(var(--satir)*2) 0}
+  h2{font-size:40px;line-height:var(--satir);padding-top:8px;font-weight:800;letter-spacing:-1px;margin-bottom:var(--satir)}
+  .bolum{position:relative}
+  .bolum .kenar-not{top:6px}
+
+  .liste{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:64px}
+  .liste div{padding:0 0 var(--satir)}
+  .liste h3{font-size:21px;line-height:var(--satir);font-weight:700}
+  .liste p{color:var(--soluk);max-width:34em}
+
+  ol.adimlar{list-style:none;counter-reset:a;max-width:720px}
+  ol.adimlar li{counter-increment:a;position:relative;padding-bottom:var(--satir)}
+  ol.adimlar li::before{content:counter(a) ".";position:absolute;left:-112px;width:92px;text-align:right;font-family:var(--el);font-size:34px;color:var(--murekkep)}
+  ol.adimlar b{font-size:21px}
+  ol.adimlar p{color:var(--soluk)}
+
+  .indir{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:56px;align-items:start}
+  .indir p{color:var(--soluk);margin-bottom:var(--satir);max-width:32em}
+  .indir .surum{font-size:15px;color:var(--soluk);margin-top:var(--satir);line-height:1.4}
+  .gerek{background:#fff;border:1px solid var(--cizgi);padding:16px 22px;transform:rotate(.6deg);box-shadow:0 6px 16px -8px rgba(22,33,58,.3)}
+  .gerek h3{font-size:17px;margin-bottom:4px}
+  .gerek ul{list-style:none}
+  .gerek li{padding-left:28px;position:relative;font-size:16px}
+  .gerek li::before{content:"✓";position:absolute;left:4px;font-family:var(--el);font-size:24px;color:var(--murekkep)}
+
+  .sss{max-width:760px}
+  details{border-bottom:1px solid var(--cizgi)}
+  summary{cursor:pointer;list-style:none;font-weight:700;font-size:18px;padding:0;line-height:var(--satir);padding-right:32px;position:relative}
+  summary::-webkit-details-marker{display:none}
+  summary::after{content:"+";position:absolute;right:4px;top:0;font-family:var(--el);font-size:30px;color:var(--murekkep)}
+  details[open] summary::after{content:"–"}
+  details p{color:var(--soluk);padding-bottom:var(--satir)}
+
+  footer{padding:calc(var(--satir)*2) 0 var(--satir);font-size:15px;color:var(--soluk)}
+  footer .sayfa{display:flex;justify-content:space-between;flex-wrap:wrap;gap:16px}
+
+  @media (max-width:980px){
+    .giris-ic,.indir{grid-template-columns:1fr}
+    .pano{height:auto;display:grid;gap:36px;padding:16px 0}
+    .kagit{position:relative;left:auto;right:auto;top:auto;width:auto;max-width:360px}
+    .k-soru,.k-duyuru{justify-self:end}
+  }
+  @media (max-width:700px){
+    body{font-size:17px}
+    .sayfa{padding:0 20px 0 44px}
+    body::before{left:28px}
+    .kenar-not{display:none}
+    ol.adimlar li::before{left:-40px;width:auto;font-size:28px}
+    h1{font-size:42px;line-height:48px;letter-spacing:-1px}
+    h2{font-size:32px}
+    .liste{grid-template-columns:1fr}
+    header nav a:not(.btn){display:none}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="sayfa">
+    <a class="logo" href="#"><b>ÜNİ</b>DAS</a>
+    <nav>
+      <a href="#neler">Neler var</a>
+      <a href="#kurulum">Kurulum</a>
+      <a href="#sorular">Sorular</a>
+      <a class="btn" href="#indir">İndir</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="giris">
+    <div class="sayfa giris-ic">
+      <div class="metin">
+        <h1>Kampüsün ortak defteri.</h1>
+        <p>Ders notunu paylaş, takıldığın soruyu sor, projen için ekip arkadaşı bul. Fotokopicide kaybolan notlar ve sessize alınan WhatsApp grupları yerine hepsi tek uygulamada.</p>
+        <a class="btn" href="setup.exe">Windows için indir</a>
+        <br><span class="alt-not">ücretsiz, bir dakikada kurulur</span>
+      </div>
+
+      <div class="pano" aria-label="ÜNİDAS'ta paylaşılan içerik örnekleri">
+        <article class="kagit k-not">
+          <span class="bant"></span>
+          <h3>Veri Tabanı vize özeti</h3>
+          <p>JOIN türleri örnekli, <mark>1NF–2NF–3NF adım adım.</mark> Eksik gördüğünüz yeri yoruma yazın.</p>
+          <div class="ek">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12.5l-8.5 8.5a6 6 0 01-8.5-8.5l9-9a4 4 0 015.7 5.7l-9 9a2 2 0 01-2.9-2.9l8.3-8.3"/></svg>
+            vize_ozeti.pdf <span style="color:var(--soluk)">1,8 MB</span>
+          </div>
+          <p class="kim">Ayşe Y. · BPR102</p>
+        </article>
+
+        <article class="kagit k-soru">
+          <span class="raptiye"></span>
+          <h3>DataGridView'de boş satıra tıklayınca program çöküyor?</h3>
+          <p class="cevap"><b>Mehmet K.:</b> Önce <code>CurrentRow == null</code> kontrolü yap, sonra Id'yi al.</p>
+          <span class="damga">Çözüldü</span>
+        </article>
+
+        <article class="kagit k-ekip">
+          <span class="raptiye"></span>
+          <h3>Mobil uygulama projesine 2 kişi arıyoruz</h3>
+          <p>Bitirme projesi, Flutter bilen ya da öğrenmek isteyen herkes yazsın.</p>
+          <div class="kopar" aria-hidden="true">
+            <span>ÜNİDAS</span><span class="koptu">ÜNİDAS</span><span>ÜNİDAS</span><span class="koptu">ÜNİDAS</span><span>ÜNİDAS</span><span>ÜNİDAS</span>
+          </div>
+        </article>
+
+        <article class="kagit k-duyuru">
+          <h3>Yazılım Kulübü tanışma toplantısı</h3>
+          <p>Cuma 14:00, B-201. Yeni gelenler de bekleniyor.</p>
+        </article>
+      </div>
+    </div>
+  </div>
+
+  <section id="neler" class="bolum">
+    <div class="sayfa">
+      <span class="kenar-not">neler var?</span>
+      <h2>Uygulamada neler yapabilirsin</h2>
+      <div class="liste">
+        <div><h3>Ders notu paylaş</h3><p>Notunu dosya (en fazla 5 MB) ya da Drive linki olarak yükle. Herkes derse göre filtreleyip bulsun.</p></div>
+        <div><h3>Soru sor, cevap al</h3><p>Takıldığın yeri yaz, arkadaşların yorumla cevaplasın. İşine yarayan cevabı seç, soru çözüldü olarak işaretlensin.</p></div>
+        <div><h3>Ekip arkadaşı bul</h3><p>Projen için ilan ver. Ekip tamamlanınca ilanı kapat, kimse boşuna yazmasın.</p></div>
+        <div><h3>Duyuruları kaçırma</h3><p>Kulüp toplantıları, sınav haftası saatleri ve etkinlikler ana sayfadaki panoda.</p></div>
+        <div><h3>Sadece öğrenciler</h3><p>Kayıt .edu.tr e-postasıyla yapılır ve gelen kodla doğrulanır. İçeride yabancı yok.</p></div>
+        <div><h3>Kendini günceller</h3><p>Yeni sürüm çıkınca uygulama açılırken haber verir. Siteye tekrar gelmen gerekmez.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="kurulum" class="bolum">
+    <div class="sayfa">
+      <span class="kenar-not">nasıl?</span>
+      <h2>Kurulum</h2>
+      <ol class="adimlar">
+        <li><b>İndir ve çalıştır.</b><p>İnen setup.exe dosyasını aç. Windows uyarı verirse “Ek bilgi”, sonra “Yine de çalıştır”a tıkla.</p></li>
+        <li><b>Hesabını aç.</b><p>Öğrenci numaran ve okul e-postanla kayıt ol, e-postana gelen 6 haneli kodu gir.</p></li>
+        <li><b>İlk paylaşımını yap.</b><p>Bir not yükle ya da bir soru sor. Gerisi yorumlarda.</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <section id="indir" class="bolum">
+    <div class="sayfa indir">
+      <span class="kenar-not">hadi!</span>
+      <div>
+        <h2>ÜNİDAS'ı indir</h2>
+        <p>Ücretsiz, reklamsız. Kurulumdan sonra Başlat menüsünden ve masaüstünden açabilirsin.</p>
+        <a class="btn" href="setup.exe">Windows için indir</a>
+        <p class="surum">Sürüm <span class="surum-no">1.0.0</span>, Windows 10 ve 11 için</p>
+      </div>
+      <div class="gerek">
+        <h3>Gerekenler</h3>
+        <ul>
+          <li>Windows 10 veya 11</li>
+          <li>.NET Framework 4.7.2 (yoksa kurulum kendisi ekler)</li>
+          <li>İnternet bağlantısı</li>
+          <li>.edu.tr uzantılı okul e-postası</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section id="sorular" class="bolum">
+    <div class="sayfa">
+      <span class="kenar-not">sorular</span>
+      <h2>Sık sorulanlar</h2>
+      <div class="sss">
+        <details><summary>“Windows bilgisayarınızı korudu” uyarısı çıkıyor</summary>
+          <p>ÜNİDAS bir öğrenci projesi, ücretli dijital imzası yok. Bu yüzden Windows uyarı gösterir. Uyarıdaki “Ek bilgi” yazısına, sonra “Yine de çalıştır”a tıkla.</p></details>
+        <details><summary>Ücretli mi?</summary>
+          <p>Hayır. Ücretsiz ve reklamsız.</p></details>
+        <details><summary>Neden okul e-postası istiyor?</summary>
+          <p>Platform sadece üniversite öğrencilerine açık. Kayıtta .edu.tr adresine bir doğrulama kodu gönderilir.</p></details>
+        <details><summary>Güncellemeleri nasıl alırım?</summary>
+          <p>Bir şey yapmana gerek yok. Yeni sürüm varsa uygulama açılırken sorar, onaylarsan kendini günceller.</p></details>
+        <details><summary>Şifremi unuttum</summary>
+          <p>Giriş ekranındaki “Şifremi unuttum” bağlantısına tıkla. E-postana gelen kodla yeni şifre belirlersin.</p></details>
+        <details><summary>Büyük dosya yükleyebilir miyim?</summary>
+          <p>Ek dosyalar en fazla 5 MB olabilir. Daha büyük dosyaları Google Drive'a yükleyip linkini paylaş.</p></details>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="sayfa">
+    <span>ÜNİDAS, Üniversite Dayanışma Sistemi. <span id="yil">2026</span></span>
+    <span>Bize yaz: <a href="mailto:unidasdestek@gmail.com">unidasdestek@gmail.com</a></span>
+  </div>
+</footer>
+
+<script>
+  // Yeni sürüm çıkarınca sadece bu satırı değiştir.
+  var SURUM = "1.0.0";
+  document.querySelectorAll(".surum-no").forEach(function (e) { e.textContent = SURUM; });
+  document.getElementById("yil").textContent = new Date().getFullYear();
+</script>
+</body>
+</html>
